@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Projet : sysdash - Tableau de bord système
+# Jalon 1 & 5 : Squelette, Aide et Gestion de sortie propre
+# ==============================================================================
+
+# --- Jalon 5 : Gestion propre de la sortie avec trap (Ctrl+C) ---
+nettoyage_sortie() {
+    echo -e "\n\n[!] Interruption détectée (Ctrl+C). Fermeture propre de sysdash..."
+    exit 0
+}
+trap nettoyage_sortie SIGINT SIGTERM
+
+# --- Fonction qui affiche l'aide si l'utilisateur tape --help ---
+afficher_aide() {
+    cat << EOF
+Usage: ./sysdash.sh [OPTION]
+Tableau de bord d'administration système en Bash.
+
+Options :
+  -h, --help      Affiche ce message d'aide et quitte le script.
+
+Modules disponibles dans le menu interactif :
+1. Moniteur système (/proc)
+2. Analyse de logs (/var/log)
+3. Audit de sécurité et permissions
+4. Quitter
+EOF
+}
+
+# --- JALON 2 : Moniteur Système (/proc) ---
+module_moniteur() {
+    clear
+    echo "========================================"
+    echo "       MONITEUR SYSTÈME EN DIRECT       "
+    echo "========================================"
+    
+    # 1. Charge du système (Load Average)
+    echo "[+] Charge système (Load Average) :"
+    if [[ -f /proc/loadavg ]]; then
+        read -r l1 l5 l15 rest < /proc/loadavg
+        echo "    - 1 minute  : $l1"
+        echo "    - 5 minutes : $l5"
+        echo "    - 15 minutes: $l15"
+    else
+        echo "    [!] Erreur : Fichier /proc/loadavg introuvable."
+    fi
+    echo ""
+
+    # 2. Utilisation de la Mémoire RAM & Swap
+    echo "[+] Utilisation de la Mémoire :"
+    if [[ -f /proc/meminfo ]]; then
+        mem_total=$(grep MemTotal /proc/meminfo | awk '{print $2}')
+        mem_avail=$(grep MemAvailable /proc/meminfo | awk '{print $2}')
+        
+        mem_total_mb=$(( mem_total / 1024 ))
+        mem_avail_mb=$(( mem_avail / 1024 ))
+        mem_used_mb=$(( mem_total_mb - mem_avail_mb ))
+        
+        echo "    - RAM Totale     : ${mem_total_mb} Mo"
+        echo "    - RAM Utilisée   : ${mem_used_mb} Mo"
+        echo "    - RAM Disponible : ${mem_avail_mb} Mo"
+    else
+        echo "    [!] Erreur : Fichier /proc/meminfo introuvable."
+    fi
+    echo ""
+
+    # 3. Aperçu des processus en cours
+    echo "[+] Top 5 des processus en cours (par PID) :"
+    printf "    %-8s %-20s\n" "PID" "Nom du processus"
+    printf "    %-8s %-20s\n" "---" "----------------"
+    
+    count=0
+    for pid_dir in /proc/[0-9]*; do
+        if [[ -d "$pid_dir" ]]; then
+            pid=$(basename "$pid_dir")
+            if [[ -f "$pid_dir/comm" ]]; then
+                nom=$(cat "$pid_dir/comm")
+                printf "    %-8s %-20s\n" "$pid" "$nom"
+                count=$((count + 1))
+                [[ $count -ge 5 ]] && break
+            fi
+        fi
+    done
+
+    echo "========================================"
+    read -p "Appuyez sur Entrée pour revenir au menu principal..."
+}
+
+# --- Vérification des arguments en ligne de commande ---
+if [[ $# -gt 0 ]]; then
+    case "$1" in
+        -h|--help)
+            afficher_aide
+            exit 0
+            ;;
+        *)
+            echo "Erreur : Option inconnue '$1'." >&2
+            echo "Utilisez './sysdash.sh --help' pour voir l'aide." >&2
+            exit 1
+            ;;
+    esac
+fi
+
+# --- Boucle principale du menu ---
+while true; do
+    clear # Efface l'écran pour un affichage propre
+    echo "========================================"
+    echo "       SYSDASH - Tableau de bord        "
+    echo "========================================"
+    echo "1. Moniteur système"
+    echo "2. Analyse de logs"
+    echo "3. Audit permissions"
+    echo "4. Quitter"
+    echo "========================================"
+    
+    read -p "Choisissez une option [1-4] : " choix
+
+    case "$choix" in
+        1)
+            echo "Lancement du moniteur..."
+            module_moniteur
+            ;;
+        2)
+            echo "Lancement des logs..."
+            # Ici on placera le Jalon 3 de ton collègue
+            read -p "Appuyez sur Entrée pour continuer..."
+            ;;
+        3)
+            echo "Lancement de l'audit..."
+            # Ici on placera le Jalon 4 de ton collègue
+            read -p "Appuyez sur Entrée pour continuer..."
+            ;;
+        4)
+            echo "Au revoir !"
+            exit 0
+            ;;
+        *)
+            echo -e "\n[!] Erreur : Choix invalide. Entrez un chiffre entre 1 et 4."
+            sleep 1.5
+            ;;
+    esac
+done
