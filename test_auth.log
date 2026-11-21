@@ -1,0 +1,4 @@
+Nov 21 08:10:01 pc sshd[101]: Failed password for invalid user admin from 192.168.1.10 port 44210 ssh2
+Nov 21 08:10:15 pc sshd[102]: Failed password for root from 192.168.1.10 port 44211 ssh2
+Nov 21 08:11:02 pc sudo: pam_unix(sudo:auth): authentication failure; logname=user uid=1000
+Nov 21 08:12:00 pc sshd[103]: Accepted password for user from 10.0.0.5 port 44212 ssh2
