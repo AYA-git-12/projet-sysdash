@@ -232,9 +232,38 @@ Le projet est compatible avec les distributions Linux courantes, notamment :
 - Fedora
 - Autres distributions disposant de Bash et des utilitaires GNU.
 
-7. Exécution du programme
-Le programme affiche le menu interactif suivant :
+ INSTRUCTIONS D'EXECUTION :
 
+ETAPE 1 : Ouvrir un terminal :
+Ouvrir un terminal Linux et se placer dans le répertoire contenant le projet.
+ETAPE 2 : Vérifier les fichiers :
+ls -l
+CE qui vérifie que les trois scripts Bash sont présents :
+sysdash.sh
+log.sh
+module_audit.sh
+ETAPE 3 : Autoriser l'exécution du script principal
+Exécuter la commande suivante :
+chmod +x sysdash.sh
+Les deux autres fichiers sont chargés par le script principal et doivent simplement être accessibles en lecture.
+ETAPE 4 : Vérifier la syntaxe des scripts
+Avant le lancement, vérifier les trois scripts avec les commandes suivantes :
+bash -n sysdash.sh
+bash -n log.sh
+bash -n module_audit.sh
+Si aucune erreur ne s'affiche, aucune erreur de syntaxe Bash n'a été détectée.
+
+Procédure d'éxécution :
+
+Étape 1 : Lancer le programme
+Depuis le répertoire, exécuter :
+./sysdash.sh
+ou utiliser : bash sysdash.sh
+
+
+
+7. Exécution du programme
+Après le lancement, le menu interactif suivant apparaît :
 ========================================
        SYSDASH - Tableau de bord
 ========================================
@@ -243,10 +272,64 @@ Le programme affiche le menu interactif suivant :
 3. Audit permissions
 4. Quitter
 ========================================
+Choisissez une option [1-4] :
+L'utilisateur peut sélectionner le module souhaité en saisissant son numéro.
+ETAPE 3 : Tester les différents modules
 
-Choisisr une option [1-4] :
+Option 1 – Moniteur système
+Saisir : 1
+Le programme affiche :
+La charge moyenne du système sur 1, 5 et 15 minutes.
+La mémoire RAM totale, utilisée et disponible.
+Les cinq premiers processus détectés avec leur PID et leur nom.
+Appuyer sur Entrée pour revenir au menu principal.
 
-8. Description du menu
+Option 2 – Analyse des logs
+Saisir : 2
+Le programme effectue les opérations suivantes :
+Extraction du Top 10 des adresses IPv4.
+Comptage des erreurs HTTP 404.
+Comptage des tentatives d'authentification échouées.
+Les journaux sont recherchés automatiquement parmi les chemins configurés dans le script.
+Appuyer sur Entrée pour revenir au menu principal.
+
+Option 3 – Audit de sécurité et permissions
+Saisir : 3
+Le programme réalise quatre analyses :
+
+Analyse des comptes utilisateurs dans /etc/passwd.
+Analyse de l'umask et calcul des permissions octales.
+Recherche des fichiers SUID et SGID.
+Détection des fichiers et répertoires World-Writable.
+Appuyer sur Entrée pour revenir au menu principal.
+
+Option 4 – Quitter
+
+Saisir : 4
+Le programme affiche un message de fermeture et termine son exécution.
+
+Affichage de l'aide :
+
+Pour consulter les options disponibles sans lancer le menu interactif :
+./sysdash.sh --help
+Cette commande affiche une présentation du programme et de ses différentes fonctionnalités.
+
+8. Gestion des interruptions
+Le programme prend en charge les interruptions grâce à la commande Bash trap.
+
+Pour interrompre l'exécution à tout moment, utiliser :
+Ctrl + C
+Un message de fermeture est alors affiché.
+
+Remarques importantes :
+
+Les fichiers sysdash.sh, log.sh et module_audit.sh doivent rester dans le même répertoire.
+Les noms utilisés dans les commandes source doivent correspondre exactement aux noms des fichiers.
+Certains journaux peuvent être absents selon la distribution Linux ou les services installés.
+Pour obtenir des résultats plus complets, l'utilisation de sudo peut être nécessaire.
+Il est recommandé de vérifier la syntaxe des scripts avant chaque exécution.
+
+9. Description du menu
 
 Option	           Fonctionnalité
 1	           Lance le moniteur système
