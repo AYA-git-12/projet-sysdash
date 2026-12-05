@@ -26,18 +26,13 @@ Mettre en pratique les notions de programmation Bash et d'administration Linux.
 Le projet est organisé de manière modulaire afin de séparer les différentes fonctionnalités et de faciliter la maintenance du code.
 
 sysdash/
-│
-├── sysdash.sh       # Script principal et menu interactif
-│
-├── logs.sh          # Module d'analyse des journaux système
-│
-├── audit.sh         # Module d'audit de sécurité et permissions
-│
-├── README.md        # Documentation du projet
-│
-├── report.pdf       # Rapport du projet (2 à 4 pages)
-│
-└── demo.mp4         # Vidéo de démonstration du projet
+
+ sysdash.sh       # Script principal et menu interactif
+ logs.sh          # Module d'analyse des journaux système
+ audit.sh         # Module d'audit de sécurité et permissions
+ README.md        # Documentation du projet
+ report.pdf       # Rapport du projet (2 à 4 pages)
+ demo.mp4         # Vidéo de démonstration du projet
 
 Description des fichiers :
 
@@ -109,11 +104,17 @@ Certains messages d'échec PAM.
 Fichiers journaux recherchés :
 
 /var/log/auth.log :	Authentifications (Debian/Ubuntu)
+
 /var/log/secure	: Authentifications (certaines distributions Fedora/RHEL)
+
 /var/log/syslog	: Événements système
+
 /var/log/nginx/access.log	: Accès au serveur Nginx
+
 /var/log/apache2/access.log	: Accès au serveur Apache (Debian/Ubuntu)
+
 /var/log/httpd/access_log	: Accès au serveur Apache (Fedora/RHEL)
+
 Le programme recherche automatiquement un fichier disponible parmi les emplacements définis.
 
 4.3. Audit de sécurité et des permissions – Jalon 4
@@ -142,8 +143,8 @@ Signaler les configurations pouvant autoriser l'écriture au groupe ou aux autre
 La notation octale :
 Permission	     Valeur
 Lecture (r)	       4
-Écriture (w)	     2
-Exécution (x)	     1
+Écriture (w)	       2
+Exécution (x)	       1
 
 C. Recherche des fichiers SUID et SGID
 
@@ -242,11 +243,12 @@ Le programme affiche le menu interactif suivant :
 3. Audit permissions
 4. Quitter
 ========================================
-Choisissez une option [1-4] :
+
+Choisisr une option [1-4] :
 
 8. Description du menu
 
-Option	     Fonctionnalité
+Option	           Fonctionnalité
 1	           Lance le moniteur système
 2	           Lance l'analyse des logs
 3	           Lance l'audit de sécurité et des permissions
