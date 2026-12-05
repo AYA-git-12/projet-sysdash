@@ -28,8 +28,8 @@ Le projet est organisé de manière modulaire afin de séparer les différentes 
 sysdash/
 
  sysdash.sh : Script principal et menu interactif
- log.sh : Module d'analyse des journaux système
- module_audit.sh : Module d'audit de sécurité et permissions
+ logs.sh : Module d'analyse des journaux système
+ audit.sh : Module d'audit de sécurité et permissions
  README.md : Documentation du projet
  report.pdf : Rapport du projet (2 à 4 pages)
  demo.mp4 : Vidéo de démonstration du projet
@@ -40,7 +40,7 @@ sysdash.sh	Script principal qui gère le menu interactif, le moniteur système, 
 
 logs.sh	Module chargé de l'analyse des journaux système et web : adresses IP, erreurs HTTP 404 et échecs d'authentification.
 
-module_audit.sh	Module consacré à l'audit des utilisateurs, de l'umask et des permissions SUID, SGID et World-Writable.
+audit.sh	Module consacré à l'audit des utilisateurs, de l'umask et des permissions SUID, SGID et World-Writable.
 
 README.md	Documentation générale présentant le projet, ses fonctionnalités et les instructions d'installation et d'exécution.
 
@@ -245,8 +245,8 @@ ETAPE 2 : Vérifier les fichiers :
 ls -l
 CE qui vérifie que les trois scripts Bash sont présents :
 sysdash.sh
-log.sh
-module_audit.sh
+logs.sh
+audit.sh
 ETAPE 3 : Autoriser l'exécution du script principal
 Exécuter la commande suivante :
 chmod +x sysdash.sh
@@ -328,7 +328,7 @@ Un message de fermeture est alors affiché.
 
 Remarques importantes :
 
-Les fichiers sysdash.sh, log.sh et module_audit.sh doivent rester dans le même répertoire.
+Les fichiers sysdash.sh, logs.sh et audit.sh doivent rester dans le même répertoire.
 Les noms utilisés dans les commandes source doivent correspondre exactement aux noms des fichiers.
 Certains journaux peuvent être absents selon la distribution Linux ou les services installés.
 Pour obtenir des résultats plus complets, l'utilisation de sudo peut être nécessaire.
