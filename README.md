@@ -27,12 +27,12 @@ Le projet est organisé de manière modulaire afin de séparer les différentes 
 
 sysdash/
 
- sysdash.sh       # Script principal et menu interactif
- logs.sh          # Module d'analyse des journaux système
- audit.sh         # Module d'audit de sécurité et permissions
- README.md        # Documentation du projet
- report.pdf       # Rapport du projet (2 à 4 pages)
- demo.mp4         # Vidéo de démonstration du projet
+ sysdash.sh : Script principal et menu interactif
+ logs.sh : Module d'analyse des journaux système
+ module_audit.sh : Module d'audit de sécurité et permissions
+ README.md : Documentation du projet
+ report.pdf : Rapport du projet (2 à 4 pages)
+ demo.mp4 : Vidéo de démonstration du projet
 
 Description des fichiers :
 
