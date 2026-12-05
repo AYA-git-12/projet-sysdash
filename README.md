@@ -148,8 +148,8 @@ Signaler les configurations pouvant autoriser l'écriture au groupe ou aux autre
 La notation octale :
 Permission	     Valeur
 Lecture (r)	       4
-Écriture (w)	       2
-Exécution (x)	       1
+Écriture (w)	      2
+Exécution (x)	     1
 
 C. Recherche des fichiers SUID et SGID
 
@@ -254,8 +254,8 @@ Les deux autres fichiers sont chargés par le script principal et doivent simple
 ETAPE 4 : Vérifier la syntaxe des scripts
 Avant le lancement, vérifier les trois scripts avec les commandes suivantes :
 bash -n sysdash.sh
-bash -n log.sh
-bash -n module_audit.sh
+bash -n logs.sh
+bash -n audit.sh
 Si aucune erreur ne s'affiche, aucune erreur de syntaxe Bash n'a été détectée.
 
 Procédure d'éxécution :
