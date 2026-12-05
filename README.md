@@ -28,7 +28,7 @@ Le projet est organisé de manière modulaire afin de séparer les différentes 
 sysdash/
 
  sysdash.sh : Script principal et menu interactif
- logs.sh : Module d'analyse des journaux système
+ log.sh : Module d'analyse des journaux système
  module_audit.sh : Module d'audit de sécurité et permissions
  README.md : Documentation du projet
  report.pdf : Rapport du projet (2 à 4 pages)
@@ -37,10 +37,15 @@ sysdash/
 Description des fichiers :
 
 sysdash.sh	Script principal qui gère le menu interactif, le moniteur système, l'aide et les interruptions.
+
 logs.sh	Module chargé de l'analyse des journaux système et web : adresses IP, erreurs HTTP 404 et échecs d'authentification.
-audit.sh	Module consacré à l'audit des utilisateurs, de l'umask et des permissions SUID, SGID et World-Writable.
+
+module_audit.sh	Module consacré à l'audit des utilisateurs, de l'umask et des permissions SUID, SGID et World-Writable.
+
 README.md	Documentation générale présentant le projet, ses fonctionnalités et les instructions d'installation et d'exécution.
+
 report.pdf	Rapport technique de 2 à 4 pages présentant l'approche adoptée, les difficultés rencontrées, les résultats obtenus et le lien entre le projet et les notions étudiées en cours.
+
 demo.mp4	Vidéo de démonstration présentant le fonctionnement de Sysdash, les différents modules et une explication du code source.
 
 Cette organisation permet de développer et de modifier chaque module indépendamment.
