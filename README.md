@@ -280,9 +280,3 @@ Sysdash est un tableau de bord d'administration système en Bash qui regroupe tr
 Son architecture modulaire facilite son évolution, sa maintenance et l'ajout de nouvelles fonctionnalités.
 Ce projet constitue une application pratique en scripting Bash, en administration Linux et en sécurité informatique.
 
-Nom du projet : Sysdash
-Type : Tableau de bord d'administration système
-Langage : Bash
-Environnement : Linux
-Version : 1.0
-Modules : Moniteur système, Analyse des logs, Audit de sécurité
