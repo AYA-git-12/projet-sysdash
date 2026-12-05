@@ -1,138 +1,229 @@
+
+#!/usr/bin/env bash
 # ==============================================================================
-# JALON 4 : Audit de Sécurité et des Permissions 
-# Couvre : /etc/passwd, UID/GID, notation octale, umask, SUID/SGID,
-#          et détection de permissions faibles (world-writable).
+# JALON 4 : Audit de sécurité et des permissions
 # ==============================================================================
 
-# 1. Analyse de /etc/passwd : comptes root, utilisateurs humains et shells
+# ------------------------------------------------------------------------------
+# 1. Analyse des utilisateurs (/etc/passwd)
+# ------------------------------------------------------------------------------
+
 audit_passwd_users() {
+
     local passwd_file="/etc/passwd"
 
     if [[ ! -r "$passwd_file" ]]; then
-        echo "[!] Erreur : impossible de lire $passwd_file." >&2
+        echo "[!] Impossible de lire $passwd_file."
         return 1
     fi
 
-    echo "--- [1/4] Analyse des utilisateurs et shells (/etc/passwd) ---"
-    echo "[+] Comptes privilèges (UID == 0) :"
-    awk -F: '$3 == 0 { printf "    - %-15s UID=%-4s GID=%-4s Shell=%s\n", $1, $3, $4, $7 }' "$passwd_file"
+    echo "--- [1/4] Analyse des utilisateurs et shells ---"
 
     echo ""
-    echo "[+] Utilisateurs humains avec shell interactif (UID >= 1000, hors nologin/false) :"
-    awk -F: '$3 >= 1000 && $3 < 65534 && $7 !~ /(nologin|false)$/ { printf "    - %-15s UID=%-4s GID=%-4s Shell=%s\n", $1, $3, $4, $7 }' "$passwd_file"
+    echo "[+] Comptes privilégiés (UID = 0) :"
+
+    awk -F: '
+    $3 == 0 {
+        printf "    - %-15s UID=%-5s GID=%-5s Shell=%s\n",
+        $1, $3, $4, $7
+    }' "$passwd_file"
 
     echo ""
-    echo "[+] Liste complète (Utilisateur : UID : GID : Shell) :"
-    awk -F: '{ printf "    %-18s | UID: %-5s | GID: %-5s | %s\n", $1, $3, $4, $7 }' "$passwd_file"
+    echo "[+] Utilisateurs humains avec shell interactif :"
+
+    awk -F: '
+    $3 >= 1000 && $3 < 65534 &&
+    $7 !~ /(nologin|false)$/ {
+        printf "    - %-15s UID=%-5s GID=%-5s Shell=%s\n",
+        $1, $3, $4, $7
+    }' "$passwd_file"
+
+    echo ""
+    echo "[+] Liste complète des comptes :"
+
+    awk -F: '
+    {
+        printf "    %-18s | UID: %-5s | GID: %-5s | %s\n",
+        $1, $3, $4, $7
+    }' "$passwd_file"
 }
 
-# 2. Logique de l'umask et calcul octal des droits par défaut
+# ------------------------------------------------------------------------------
+# 2. Analyse de l'umask et calcul des permissions octales
+# ------------------------------------------------------------------------------
+
 audit_umask_logic() {
+
     echo ""
-    echo "--- [2/4] Logique de l'umask et calcul octal ---"
+    echo "--- [2/4] Analyse de l'umask et des permissions ---"
 
     local raw_umask
+    local padded_umask
+
     raw_umask=$(umask)
 
-    # Normalisation sur 4 chiffres octaux (ex: "22" -> "0022")
-    local padded_umask
-    padded_umask=$(printf "%04s" "$raw_umask")
+    # Conversion correcte du masque en notation octale sur 4 chiffres
+    printf -v padded_umask '%04o' "$((8#$raw_umask))"
 
-    # Extraction des 3 derniers chiffres octaux (propriétaire, groupe, autres)
     local u_mask="${padded_umask:1:1}"
     local g_mask="${padded_umask:2:1}"
     local o_mask="${padded_umask:3:1}"
 
-    # Base maximale : 777 pour les répertoires, 666 pour les fichiers réguliers
-    local dir_u=$(( 7 - u_mask ))
-    local dir_g=$(( 7 - g_mask ))
-    local dir_o=$(( 7 - o_mask ))
+    # Calcul des permissions des répertoires (base 777)
+    local dir_u=$((7 - u_mask))
+    local dir_g=$((7 - g_mask))
+    local dir_o=$((7 - o_mask))
 
-    local file_u=$(( 6 - u_mask ))
-    local file_g=$(( 6 - g_mask ))
-    local file_o=$(( 6 - o_mask ))
+    # Calcul des permissions des fichiers (base 666)
+    local file_u=$((6 - u_mask))
+    local file_g=$((6 - g_mask))
+    local file_o=$((6 - o_mask))
 
-    # Protection anti-négatif (au cas où un chiffre du masque > 6 ou > 7)
-    (( dir_u < 0 )) && dir_u=0
-    (( dir_g < 0 )) && dir_g=0
-    (( dir_o < 0 )) && dir_o=0
-    (( file_u < 0 )) && file_u=0
-    (( file_g < 0 )) && file_g=0
-    (( file_o < 0 )) && file_o=0
+    echo "    - Umask courant        : $padded_umask"
+    echo "    - Permissions dossiers : ${dir_u}${dir_g}${dir_o}"
+    echo "    - Permissions fichiers : ${file_u}${file_g}${file_o}"
 
-    echo "    - umask courant        : $padded_umask (brut : $raw_umask)"
-    echo "    - Droits dossier (777) : ${dir_u}${dir_g}${dir_o} (calcul : 777 - ${u_mask}${g_mask}${o_mask})"
-    echo "    - Droits fichier (666) : ${file_u}${file_g}${file_o} (calcul : 666 - ${u_mask}${g_mask}${o_mask})"
-    echo "    - Rappel octal         : r=4, w=2, x=1 (ex. rwx = 4+2+1 = 7, r-x = 4+0+1 = 5)"
+    echo ""
+    echo "    Rappel des permissions octales :"
+    echo "    r = 4 (lecture)"
+    echo "    w = 2 (écriture)"
+    echo "    x = 1 (exécution)"
 
-    if [[ "$g_mask" -gt 2 || "$o_mask" -gt 2 ]]; then
-        echo "    [!] Attention : umask restrictif détecté."
-    elif [[ "$o_mask" -eq 0 ]]; then
-        echo "    [!] Alerte sécurité : 'autres' (others) n'ont aucune restriction d'écriture (o_mask=0)."
+    echo ""
+
+    # Vérification de la restriction d'écriture pour others
+    if (( o_mask & 2 )); then
+        echo "    [OK] L'écriture est interdite aux autres par l'umask."
     else
-        echo "    [OK] Configuration umask standard/saine."
+        echo "    [!] ALERTE : les permissions par défaut peuvent autoriser"
+        echo "        l'écriture aux autres utilisateurs."
+    fi
+
+    if (( g_mask & 2 )); then
+        echo "    [OK] L'écriture est interdite au groupe par l'umask."
+    else
+        echo "    [!] Attention : l'écriture peut être autorisée au groupe."
     fi
 }
 
-# 3. Recherche des binaires avec bits SUID (4000) ou SGID (2000)
+# ------------------------------------------------------------------------------
+# 3. Recherche des fichiers SUID et SGID
+# ------------------------------------------------------------------------------
+
 audit_suid_sgid() {
+
     echo ""
-    echo "--- [3/4] Recherche des binaires SUID (4000) et SGID (2000) ---"
-    echo "    (Scan ciblé sur /usr/bin, /usr/sbin, /bin, /sbin pour rapidité)"
+    echo "--- [3/4] Recherche des fichiers SUID et SGID ---"
 
-    # -perm -4000 vérifie que le bit SUID est actif ; -perm -2000 vérifie SGID
-    find /usr/bin /usr/sbin /bin /sbin -type f \( -perm -4000 -o -perm -2000 \) 2>/dev/null \
-        | sort \
-        | while IFS= read -r bin_path; do
-            local oct_perms sym_perms owner group bit_type
-            oct_perms=$(stat -c "%a" "$bin_path" 2>/dev/null)
-            sym_perms=$(stat -c "%A" "$bin_path" 2>/dev/null)
-            owner=$(stat -c "%U" "$bin_path" 2>/dev/null)
-            group=$(stat -c "%G" "$bin_path" 2>/dev/null)
+    echo "Répertoires analysés : /usr/bin, /usr/sbin, /bin, /sbin"
+    echo ""
 
-            bit_type=""
-            [[ -u "$bin_path" ]] && bit_type="${bit_type}SUID "
-            [[ -g "$bin_path" ]] && bit_type="${bit_type}SGID "
+    local count=0
+    local bin_path
+    local oct_perms
+    local sym_perms
+    local owner
+    local group
+    local bit_type
 
-            printf "    - %-38s | Octal: %-5s | %-10s | %s:%s | %s\n" \
-                "$bin_path" "$oct_perms" "$sym_perms" "$owner" "$group" "$bit_type"
-        done | head -n 25
+    while IFS= read -r -d '' bin_path; do
+
+        oct_perms=$(stat -c "%a" "$bin_path" 2>/dev/null)
+        sym_perms=$(stat -c "%A" "$bin_path" 2>/dev/null)
+        owner=$(stat -c "%U" "$bin_path" 2>/dev/null)
+        group=$(stat -c "%G" "$bin_path" 2>/dev/null)
+
+        bit_type=""
+
+        [[ -u "$bin_path" ]] && bit_type+="SUID "
+        [[ -g "$bin_path" ]] && bit_type+="SGID "
+
+        printf "    - %-35s | Octal: %-5s | %-11s | %s:%s | %s\n" \
+            "$bin_path" "$oct_perms" "$sym_perms" \
+            "$owner" "$group" "$bit_type"
+
+        ((count++))
+
+        # Limitation à 25 résultats
+        if (( count >= 25 )); then
+            break
+        fi
+
+    done < <(
+        find /usr/bin /usr/sbin /bin /sbin \
+            -type f \( -perm -4000 -o -perm -2000 \) \
+            -print0 2>/dev/null
+    )
+
+    if (( count == 0 )); then
+        echo "    Aucun fichier SUID/SGID détecté ou répertoires inaccessibles."
+    fi
 }
 
-# 4. Détection des fichiers / dossiers à permissions faibles (world-writable)
+# ------------------------------------------------------------------------------
+# 4. Détection des permissions faibles (World-Writable)
+# ------------------------------------------------------------------------------
+
 audit_weak_permissions() {
+
     echo ""
-    echo "--- [4/4] Détection des permissions faibles (accessibles en écriture à tous) ---"
-    echo "    (Recherche fichiers/dossiers 'world-writable' hors /proc, /sys, /dev)"
+    echo "--- [4/4] Détection des permissions faibles ---"
 
-    # -perm -0002 signifie que le bit d'écriture pour 'others' est activé
-    # On signale particulièrement les dossiers sans sticky bit (+1000 / t) comme /tmp
-    find /etc /var/tmp /tmp -xdev \( -type f -o -type d \) -perm -0002 2>/dev/null \
-        | head -n 20 \
-        | while IFS= read -r target; do
-            local oct_perms sym_perms risk_note
-            oct_perms=$(stat -c "%a" "$target" 2>/dev/null)
-            sym_perms=$(stat -c "%A" "$target" 2>/dev/null)
+    echo "Recherche dans /etc, /var/tmp et /tmp"
+    echo ""
 
-            if [[ -d "$target" && ! -k "$target" ]]; then
-                risk_note="RISQUE: dossier modifiable par tous SANS sticky bit"
-            elif [[ -d "$target" && -k "$target" ]]; then
-                risk_note="Dossier partagé avec sticky bit (t)"
-            else
-                risk_note="RISQUE: fichier modifiable par tous (world-writable)"
-            fi
+    local count=0
+    local target
+    local oct_perms
+    local sym_perms
+    local risk_note
 
-            printf "    - %-35s | Octal: %-5s | %-10s | %s\n" \
-                "$target" "$oct_perms" "$sym_perms" "$risk_note"
-        done
+    while IFS= read -r -d '' target; do
+
+        oct_perms=$(stat -c "%a" "$target" 2>/dev/null)
+        sym_perms=$(stat -c "%A" "$target" 2>/dev/null)
+
+        if [[ -d "$target" && ! -k "$target" ]]; then
+            risk_note="RISQUE : dossier sans Sticky Bit"
+        elif [[ -d "$target" && -k "$target" ]]; then
+            risk_note="Dossier partagé avec Sticky Bit"
+        else
+            risk_note="RISQUE : fichier modifiable par tous"
+        fi
+
+        printf "    - %-35s | Octal: %-5s | %-11s | %s\n" \
+            "$target" "$oct_perms" "$sym_perms" "$risk_note"
+
+        ((count++))
+
+        # Limitation à 20 résultats
+        if (( count >= 20 )); then
+            break
+        fi
+
+    done < <(
+        find /etc /var/tmp /tmp \
+            -xdev \( -type f -o -type d \) \
+            -perm -0002 \
+            -print0 2>/dev/null
+    )
+
+    if (( count == 0 )); then
+        echo "    Aucun fichier ou répertoire world-writable détecté."
+    fi
 }
 
-# Fonction principale du Jalon 4
+# ------------------------------------------------------------------------------
+# Fonction principale du module d'audit
+# ------------------------------------------------------------------------------
+
 module_audit() {
-    clear
-    echo "========================================================================"
-    echo "                 AUDIT DE SÉCURITÉ ET DES PERMISSIONS                   "
-    echo "========================================================================"
+
+    [[ -t 1 ]] && clear
+
+    echo "================================================================"
+    echo "             AUDIT DE SÉCURITÉ ET DES PERMISSIONS"
+    echo "================================================================"
 
     audit_passwd_users
     audit_umask_logic
@@ -140,6 +231,7 @@ module_audit() {
     audit_weak_permissions
 
     echo ""
-    echo "========================================================================"
-    read -rp "Appuyez sur Entrée pour revenir au menu principal..."
+    echo "================================================================"
+
+    read -r -p "Appuyez sur Entrée pour revenir au menu principal..." || true
 }
